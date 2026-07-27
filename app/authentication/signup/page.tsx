@@ -21,16 +21,36 @@ export default function SignupPage() {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [oauthLoading, setOauthLoading] = useState<string | null>(null);
+    const [message, setMessage] = useState<string | null>(null);
+    const router = useRouter();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+
+        if (!formData.acceptTerms) {
+            setMessage("Please accept the terms and conditions to continue.");
+            return;
+        }
+
+        if (!isPasswordValid) {
+            setMessage("Password must be at least 8 characters long.");
+            return;
+        }
+
+        if (!doPasswordsMatch) {
+            setMessage("Passwords do not match.");
+            return;
+        }
+
         setIsLoading(true);
+        setMessage(null);
 
         // Simulate API call
         setTimeout(() => {
             setIsLoading(false);
-            // Handle signup logic here
-        }, 2000);
+            setMessage("Account created successfully. Redirecting to sign in...");
+            router.push("/authentication/login");
+        }, 1500);
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -43,6 +63,16 @@ export default function SignupPage() {
 
     const isPasswordValid = formData.password.length >= 8;
     const doPasswordsMatch = formData.password === formData.confirmPassword;
+    const isFormValid = Boolean(
+        formData.firstName &&
+        formData.lastName &&
+        formData.email &&
+        formData.password &&
+        formData.confirmPassword &&
+        formData.acceptTerms &&
+        isPasswordValid &&
+        doPasswordsMatch
+    );
 
     const handleOAuthLogin = async (provider: string) => {
         setOauthLoading(provider);
@@ -151,9 +181,31 @@ export default function SignupPage() {
                                     {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                 </button>
                             </div>
+                            <label className="flex items-start gap-3 text-sm text-gray-300">
+                                <input
+                                    type="checkbox"
+                                    name="acceptTerms"
+                                    checked={formData.acceptTerms}
+                                    onChange={handleInputChange}
+                                    className="mt-1 h-4 w-4 rounded border-gray-400 bg-transparent text-lime-yellow-500 focus:ring-lime-yellow-500"
+                                />
+                                <span>
+                                    I agree to the{' '}
+                                    <Link href="/terms" className="text-lime-yellow-500 hover:underline">
+                                        Terms & Conditions
+                                    </Link>
+                                </span>
+                            </label>
+
+                            {message ? (
+                                <p className={`text-sm ${message.includes("success") ? "text-lime-yellow-500" : "text-red-400"}`}>
+                                    {message}
+                                </p>
+                            ) : null}
+
                             <button
                                 type="submit"
-                                disabled={isLoading || !formData.acceptTerms || !isPasswordValid || !doPasswordsMatch}
+                                disabled={isLoading || !isFormValid}
                                 className="w-full bg-lime-yellow-500 hover:bg-lime-yellow-400 disabled:bg-gray-300 text-black font-bold py-3 px-5 rounded-xl transition-all duration-200 flex items-center justify-center text-base shadow-md focus:ring-2 focus:ring-lime-yellow-500 mb-2"
                             >
                                 {isLoading ? (

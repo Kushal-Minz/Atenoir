@@ -32,7 +32,7 @@ export function ProductCard({ product }: { product: Product }) {
   }
 
   return (
-    <Link href={`/shop/${product.id}`} passHref>
+    <Link href={`/Product/${product.id}`} passHref>
       <motion.div
         className="bg-white/5 backdrop-blur-sm rounded-lg border border-white/10 overflow-hidden group cursor-pointer"
         whileHover={{ scale: 1.03, boxShadow: "0 10px 20px rgba(0, 0, 0, 0.2)" }}
